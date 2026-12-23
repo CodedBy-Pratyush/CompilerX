@@ -10,6 +10,7 @@ const authRoutes = require("./routes/authRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const executionRoutes = require("./routes/executionRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const dsaRoutes = require("./dsa/routes/dsaRoutes");
 
 connectDB();
 
@@ -33,6 +34,7 @@ app.use("/auth", authRoutes);
 app.use("/", projectRoutes);
 app.use("/", executionRoutes);
 app.use("/", aiRoutes);
+app.use("/dsa", dsaRoutes);
 
 
 

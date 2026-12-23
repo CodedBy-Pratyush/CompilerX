@@ -20,6 +20,7 @@ const Navbar = () => {
 
       <div className="flex items-center gap-6 text-sm">
         <Link to="/" className="text-muted transition-all hover:text-white">Home</Link>
+        <Link to="/practice" className="text-muted transition-all hover:text-white">Practice</Link>
         <button onClick={logout} className="text-muted transition-all hover:text-white">Log out</button>
       </div>
     </div>

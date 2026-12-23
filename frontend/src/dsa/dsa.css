@@ -1,0 +1,60 @@
+/* DSA Practice pages only. Same black / white theme as the app.
+   Green and yellow are used only for difficulty and Accepted. */
+
+.difficulty-easy {
+  color: #4ade80;
+}
+
+.difficulty-medium {
+  color: #facc15;
+}
+
+.difficulty-hard {
+  color: #f87171;
+}
+
+.verdict-accepted {
+  color: #4ade80;
+}
+
+.verdict-failed {
+  color: #f87171;
+}
+
+/* Small filter / test-case tab buttons */
+.dsa-chip {
+  border: 1px solid #2b2e36;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #d4d4d4;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dsa-chip:hover {
+  border-color: #55575a;
+  color: #ffffff;
+}
+
+.dsa-chip-active {
+  background: #f2f2f2;
+  border-color: #f2f2f2;
+  color: #111111;
+  font-weight: 600;
+}
+
+/* Example / code blocks on the problem page */
+.dsa-block {
+  background: #121419;
+  border: 1px solid #26282e;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #d4d4d4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

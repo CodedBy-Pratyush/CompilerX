@@ -6,6 +6,8 @@ import NoPage from './pages/NoPage';
 import SignUp from './pages/SignUp';
 import Login from './pages/Login';
 import Editor from './pages/Editor';
+import PracticeList from './dsa/pages/PracticeList';
+import ProblemPage from './dsa/pages/ProblemPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 const App = () => {
@@ -33,6 +35,8 @@ const RouteHandler = () => {
         <Route path="/signUp" element={isLoggedIn ? <Navigate to={"/"} /> : <SignUp />} />
         <Route path="/login" element={isLoggedIn ? <Navigate to={"/"} /> : <Login />} />
         <Route path="/editor/:id" element={isLoggedIn ? <Editor /> : <Navigate to={"/login"} />} />
+        <Route path="/practice" element={isLoggedIn ? <PracticeList /> : <Navigate to={"/login"} />} />
+        <Route path="/practice/:slug" element={isLoggedIn ? <ProblemPage /> : <Navigate to={"/login"} />} />
         <Route path="*" element={<NoPage />} />
       </Routes>
     </>
