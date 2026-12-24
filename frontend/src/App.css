@@ -17,27 +17,21 @@ body {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.btnNormal:active {
-  transform: scale(0.98);
-}
+.btnNormal:active { transform: scale(0.98); }
 
 /* White button on the black pages, e.g. Run and New project. */
 .btn-primary {
   background-color: #f2f2f2;
   color: #111111;
 }
-.btn-primary:hover {
-  background-color: #ffffff;
-}
+.btn-primary:hover { background-color: #ffffff; }
 
 /* Black button on the white sign-in / sign-up panel. */
 .btn-dark {
   background-color: #090a0c;
   color: #ffffff;
 }
-.btn-dark:hover {
-  background-color: #26272a;
-}
+.btn-dark:hover { background-color: #26272a; }
 
 /* Dark outline button, e.g. Save and Fix with AI. */
 .btn-outline {
@@ -68,9 +62,7 @@ body {
   transition: border-color 0.2s ease;
 }
 
-.inputBox:focus-within {
-  border-color: #6b6b6b;
-}
+.inputBox:focus-within { border-color: #6b6b6b; }
 
 .inputBox input {
   flex: 1;
@@ -83,9 +75,7 @@ body {
   font-size: 14px;
 }
 
-.inputBox input::placeholder {
-  color: #6f6f73;
-}
+.inputBox input::placeholder { color: #6f6f73; }
 
 .css-b62m3t-container {
   width: 100% !important;
@@ -97,13 +87,9 @@ body {
   width: 10px;
   height: 10px;
 }
-::-webkit-scrollbar-track {
-  background: #090a0c;
-}
+::-webkit-scrollbar-track { background: #090a0c; }
 ::-webkit-scrollbar-thumb {
   background: #2a2b2d;
   border-radius: 10px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #3a3b3d;
-}
+::-webkit-scrollbar-thumb:hover { background: #3a3b3d; }

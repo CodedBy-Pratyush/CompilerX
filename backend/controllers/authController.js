@@ -1,3 +1,7 @@
+// Error rule for all controllers: log the real error on the server
+// (console.error, visible in Render logs), but send the user only a
+// fixed safe message. Raw error.message can leak database/internal
+// details, so it never goes in a response.
 const bcrypt = require("bcryptjs");
 const userModel = require("../models/userModel");
 const { signToken, setAuthCookie, clearAuthCookie } = require("../utils/token");
@@ -8,24 +12,19 @@ exports.signUp = async (req, res) => {
 
     const existing = await userModel.findOne({ email });
     if (existing) {
-      return res
-        .status(400)
-        .json({ success: false, msg: "Email already exists" });
+      return res.status(400).json({ success: false, msg: "Email already exists" });
     }
 
-    const salt = await bcrypt.genSalt(12);
-    const hash = await bcrypt.hash(pwd, salt);
-
+    // 12 = cost rounds (how slow/strong the hashing is).
+    // bcrypt creates a random salt itself and stores it inside
+    // the hash, so we do not need a separate genSalt step.
+    const hash = await bcrypt.hash(pwd, 12);
     await userModel.create({ email, password: hash, fullName });
 
-    return res
-      .status(200)
-      .json({ success: true, msg: "User created successfully" });
+    return res.status(200).json({ success: true, msg: "User created successfully" });
   } catch (error) {
-    // FIX: log the real error server-side so production issues are visible
-    // in Render logs instead of only guessable from the response body.
     console.error("signUp error:", error);
-    return res.status(500).json({ success: false, msg: error.message });
+    return res.status(500).json({ success: false, msg: "Could not create account. Please try again." });
   }
 };
 
@@ -53,15 +52,13 @@ exports.login = async (req, res) => {
     });
   } catch (error) {
     console.error("login error:", error);
-    return res.status(500).json({ success: false, msg: error.message });
+    return res.status(500).json({ success: false, msg: "Could not log in. Please try again." });
   }
 };
 
 exports.logout = async (req, res) => {
   clearAuthCookie(res);
-  return res
-    .status(200)
-    .json({ success: true, msg: "Logged out successfully" });
+  return res.status(200).json({ success: true, msg: "Logged out successfully" });
 };
 
 exports.me = async (req, res) => {
@@ -72,6 +69,7 @@ exports.me = async (req, res) => {
     }
     return res.status(200).json({ success: true, user });
   } catch (error) {
-    return res.status(500).json({ success: false, msg: error.message });
+    console.error("me error:", error);
+    return res.status(500).json({ success: false, msg: "Could not load your account. Please try again." });
   }
 };

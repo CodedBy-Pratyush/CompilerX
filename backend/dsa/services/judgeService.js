@@ -1,26 +1,60 @@
 // Judge service: runs the user's code against test cases and
 // decides the verdict. AI is never used here.
 //
-// Flow for every test case:
-// 1. driverGenerator joins the user's function + hidden driver
-// 2. existing runCode() sends the full program to OnlineCompiler.io
-//    with the test input as JSON, e.g. [[2,7,11,15], 9]
-// 3. We compare the printed JSON answer with the expected answer
-//
-// Tests run 4 at a time because the free execution plan allows
-// 4 runs at once.
+// Flow: driverGenerator joins user function + hidden driver,
+// runCode() sends it to OnlineCompiler.io with JSON input, the
+// driver prints __ANSWER__ + answer JSON, and we compare only the
+// text after the LAST __ANSWER__ (debug prints cannot break a
+// correct answer) using the problem's checker type.
+// Tests run 4 at a time (free plan allows 4 runs at once).
 
 const { runCode } = require("../../services/executionService");
 const { buildFullCode } = require("./driverGenerator");
 
-// Compare printed output with expected answer as JSON values,
-// so [0, 1] and [0,1] are treated as the same answer.
-function isCorrect(output, expected) {
+const ANSWER_MARKER = "__ANSWER__";
+
+// Take the real answer out of everything the program printed.
+// Returns { found, value, text }: value is the parsed JSON answer,
+// text is the answer as printed (for showing in the UI).
+function extractAnswer(output) {
+  const index = output.lastIndexOf(ANSWER_MARKER);
+  const text = (index === -1 ? output : output.slice(index + ANSWER_MARKER.length)).trim();
+
   try {
-    return JSON.stringify(JSON.parse(output.trim())) === JSON.stringify(expected);
+    return { found: true, value: JSON.parse(text), text };
   } catch {
-    return output.trim() === JSON.stringify(expected);
+    return { found: false, value: null, text };
   }
+}
+
+// Remove the marker for custom-input runs, where the user should
+// see their own prints plus the answer, without our marker.
+function removeMarker(output) {
+  const index = output.lastIndexOf(ANSWER_MARKER);
+  if (index === -1) return output.trim();
+  return (output.slice(0, index) + output.slice(index + ANSWER_MARKER.length)).trim();
+}
+
+// Is the printed answer correct? Checker type comes from the
+// problem data (problems.js) — the general approach for all questions:
+// - "exact" (default): match exactly, order matters (most problems).
+// - "anyOrder": same array values any order (Two Sum [1,0] = [0,1]).
+// Future multiple-answer problem = one checker line in problems.js.
+// A truly new answer kind (e.g. decimal tolerance) = one new
+// checker type here, in this one function.
+function isCorrect(output, expected, checker = "exact") {
+  const answer = extractAnswer(output);
+  if (!answer.found) return false;
+
+  if (checker === "anyOrder" && Array.isArray(answer.value) && Array.isArray(expected)) {
+    // Compare as sorted copies, so order does not matter but
+    // every value must still be present the same number of times.
+    const sortedCopy = (arr) => arr.map((v) => JSON.stringify(v)).sort();
+    return JSON.stringify(sortedCopy(answer.value)) === JSON.stringify(sortedCopy(expected));
+  }
+
+  // Exact compare as JSON values, so [0, 1] and [0,1] are the same.
+  return JSON.stringify(answer.value) === JSON.stringify(expected);
 }
 
 const VERDICTS = {
@@ -31,7 +65,7 @@ const VERDICTS = {
 };
 
 // Run one test case. Returns a simple result object.
-async function runOneTest(fullCode, language, test) {
+async function runOneTest(fullCode, language, test, checker) {
   const result = await runCode({
     language,
     code: fullCode,
@@ -46,11 +80,12 @@ async function runOneTest(fullCode, language, test) {
     };
   }
 
-  const passed = isCorrect(result.output, test.expected);
+  const passed = isCorrect(result.output, test.expected, checker);
   return {
     passed,
     verdict: passed ? "Accepted" : "Wrong Answer",
-    output: result.output.trim(),
+    // Show the clean answer in the UI, not debug prints or marker.
+    output: extractAnswer(result.output).text,
   };
 }
 
@@ -62,7 +97,7 @@ async function judgeTests({ problem, language, code, tests }) {
   for (let i = 0; i < tests.length; i += 4) {
     const batch = tests.slice(i, i + 4);
     const batchResults = await Promise.all(
-      batch.map((test) => runOneTest(fullCode, language, test))
+      batch.map((test) => runOneTest(fullCode, language, test, problem.checker))
     );
     results.push(...batchResults);
   }
@@ -88,7 +123,7 @@ async function runCustomInput({ problem, language, code, args }) {
     code: fullCode,
     stdin: JSON.stringify(args),
   });
-  return { type: result.type, output: result.output || "" };
+  return { type: result.type, output: removeMarker(result.output || "") };
 }
 
-module.exports = { judgeTests, runCustomInput, isCorrect };
+module.exports = { judgeTests, runCustomInput, isCorrect, extractAnswer };

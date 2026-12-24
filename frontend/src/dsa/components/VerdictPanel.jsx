@@ -1,4 +1,3 @@
-import React from "react";
 import { formatValue } from "./TestCasePanel";
 
 // Shows the result of Run (example tests + custom output) or
@@ -10,11 +9,7 @@ const VerdictPanel = ({ result, isSubmit }) => {
 
   return (
     <div className="border-t border-border p-4">
-      <p
-        className={`m-0 text-lg font-semibold ${
-          accepted ? "verdict-accepted" : "verdict-failed"
-        }`}
-      >
+      <p className={`m-0 text-lg font-semibold ${accepted ? "verdict-accepted" : "verdict-failed"}`}>
         {result.verdict}
         {!accepted && result.failedIndex >= 0 && (
           <span className="text-sm font-normal text-muted">

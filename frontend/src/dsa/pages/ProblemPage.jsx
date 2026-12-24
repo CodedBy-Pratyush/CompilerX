@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Editor2 from "@monaco-editor/react";
 import { FiArrowLeft, FiPlay } from "react-icons/fi";
@@ -7,35 +7,11 @@ import Navbar from "../../components/Navbar";
 import TestCasePanel, { formatValue, parseCustomArgs } from "../components/TestCasePanel";
 import VerdictPanel from "../components/VerdictPanel";
 import AiFeedbackPanel from "../components/AiFeedbackPanel";
-import {
-  getProblem,
-  runProblem,
-  submitProblem,
-  getAiFeedback,
-} from "../services/dsaApi";
+import { getProblem, runProblem, submitProblem, getAiFeedback } from "../services/dsaApi";
+import { setEditorTheme } from "../../helper";
 import "../dsa.css";
 
-const LANGUAGE_LABELS = {
-  java: "Java",
-  python: "Python",
-  javascript: "JavaScript",
-  cpp: "C++",
-};
-
-// Same Monaco colours as the main editor page.
-const setEditorTheme = (monaco) => {
-  monaco.editor.defineTheme("compilex-dark", {
-    base: "vs-dark",
-    inherit: true,
-    rules: [],
-    colors: {
-      "editor.background": "#0a0a0a",
-      "editorLineNumber.foreground": "#55575a",
-      "editorLineNumber.activeForeground": "#a3a3a3",
-      "editor.lineHighlightBackground": "#141516",
-    },
-  });
-};
+const LANGUAGE_LABELS = { java: "Java", python: "Python", javascript: "JavaScript", cpp: "C++" };
 
 const ProblemPage = () => {
   const { slug } = useParams();
@@ -141,35 +117,20 @@ const ProblemPage = () => {
             <FiArrowLeft /> All problems
           </Link>
 
-          <h1 className="mt-4 text-[22px] font-semibold tracking-tight">
-            {problem.title}
-          </h1>
+          <h1 className="mt-4 text-[22px] font-semibold tracking-tight">{problem.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            <span className={`difficulty-${problem.difficulty.toLowerCase()}`}>
-              {problem.difficulty}
-            </span>{" "}
-            · {problem.topic} ·{" "}
-            <a
-              href={problem.link}
-              target="_blank"
-              rel="noreferrer"
-              className="underline hover:text-white"
-            >
+            <span className={`difficulty-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
+            {" "}· {problem.topic} ·{" "}
+            <a href={problem.link} target="_blank" rel="noreferrer" className="underline hover:text-white">
               Striver / LeetCode link
             </a>
           </p>
 
           <div className="mt-5 flex gap-2">
-            <button
-              onClick={() => setTab("description")}
-              className={`dsa-chip ${tab === "description" ? "dsa-chip-active" : ""}`}
-            >
-              Description
-            </button>
-            <button
-              onClick={() => setTab("submissions")}
-              className={`dsa-chip ${tab === "submissions" ? "dsa-chip-active" : ""}`}
-            >
+            <button onClick={() => setTab("description")}
+              className={`dsa-chip ${tab === "description" ? "dsa-chip-active" : ""}`}>Description</button>
+            <button onClick={() => setTab("submissions")}
+              className={`dsa-chip ${tab === "submissions" ? "dsa-chip-active" : ""}`}>
               Submissions ({submissions.length})
             </button>
           </div>
@@ -189,24 +150,18 @@ const ProblemPage = () => {
                 </div>
               ))}
 
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                Constraints
-              </p>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-muted">Constraints</p>
               <ul className="mt-2 list-disc pl-5 text-sm leading-6 text-[#d4d4d4]">
                 {problem.constraints.map((constraint) => (
                   <li key={constraint}>{constraint}</li>
                 ))}
               </ul>
 
-              <button
-                onClick={() => setShowHint(!showHint)}
-                className="btnNormal btn-outline mt-5 !w-fit px-4 py-2 text-sm"
-              >
+              <button onClick={() => setShowHint(!showHint)}
+                className="btnNormal btn-outline mt-5 !w-fit px-4 py-2 text-sm">
                 {showHint ? "Hide Hint" : "Show Hint"}
               </button>
-              {showHint && (
-                <p className="mt-3 text-sm leading-6 text-[#d4d4d4]">{problem.hint}</p>
-              )}
+              {showHint && <p className="mt-3 text-sm leading-6 text-[#d4d4d4]">{problem.hint}</p>}
             </div>
           ) : (
             <div className="mt-4 flex flex-col gap-2">
@@ -214,17 +169,9 @@ const ProblemPage = () => {
                 <p className="text-sm text-muted">No submissions yet. Submit your first solution.</p>
               ) : (
                 submissions.map((submission) => (
-                  <div
-                    key={submission._id}
-                    className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 text-sm"
-                  >
-                    <span
-                      className={
-                        submission.verdict === "Accepted"
-                          ? "verdict-accepted font-medium"
-                          : "verdict-failed font-medium"
-                      }
-                    >
+                  <div key={submission._id}
+                    className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 text-sm">
+                    <span className={submission.verdict === "Accepted" ? "verdict-accepted font-medium" : "verdict-failed font-medium"}>
                       {submission.verdict}
                     </span>
                     <span className="text-muted">
@@ -242,31 +189,20 @@ const ProblemPage = () => {
         {/* Right: editor + test cases + result */}
         <section className="w-full lg:h-[calc(100vh-48px)] lg:w-[58%] lg:overflow-y-auto">
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-white outline-none"
-            >
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}
+              className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-white outline-none">
               {problem.languages.map((lang) => (
-                <option key={lang} value={lang}>
-                  {LANGUAGE_LABELS[lang]}
-                </option>
+                <option key={lang} value={lang}>{LANGUAGE_LABELS[lang]}</option>
               ))}
             </select>
 
             <div className="ml-auto flex gap-2">
-              <button
-                onClick={handleRun}
-                disabled={isRunning || isSubmitting}
-                className="btnNormal btn-outline flex !w-fit items-center gap-1.5 px-4 py-2 text-sm disabled:opacity-50"
-              >
+              <button onClick={handleRun} disabled={isRunning || isSubmitting}
+                className="btnNormal btn-outline flex !w-fit items-center gap-1.5 px-4 py-2 text-sm disabled:opacity-50">
                 <FiPlay /> {isRunning ? "Running..." : "Run"}
               </button>
-              <button
-                onClick={handleSubmit}
-                disabled={isRunning || isSubmitting}
-                className="btnNormal btn-primary !w-fit px-4 py-2 text-sm font-semibold disabled:opacity-50"
-              >
+              <button onClick={handleSubmit} disabled={isRunning || isSubmitting}
+                className="btnNormal btn-primary !w-fit px-4 py-2 text-sm font-semibold disabled:opacity-50">
                 {isSubmitting ? "Submitting..." : "Submit"}
               </button>
             </div>
@@ -280,19 +216,13 @@ const ProblemPage = () => {
               value={code}
               onChange={(value) => setCodes({ ...codes, [language]: value || "" })}
               options={{
-                minimap: { enabled: false },
-                fontSize: 14,
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
+                minimap: { enabled: false }, fontSize: 14,
+                scrollBeyondLastLine: false, automaticLayout: true,
               }}
             />
           </div>
 
-          <TestCasePanel
-            problem={problem}
-            customValues={customValues}
-            setCustomValues={setCustomValues}
-          />
+          <TestCasePanel problem={problem} customValues={customValues} setCustomValues={setCustomValues} />
 
           <VerdictPanel result={result} isSubmit={isSubmitResult} />
           <AiFeedbackPanel feedback={feedback} isLoading={isLoadingFeedback} />

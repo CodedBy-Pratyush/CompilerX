@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 // AI mentor feedback after submit: complexity, optimal approach,
 // and the optimal solution code behind a button (so the user can
@@ -32,9 +32,7 @@ const AiFeedbackPanel = ({ feedback, isLoading }) => {
       {feedback.isOptimal ? (
         <p className="verdict-accepted m-0 font-semibold">Optimal solution ✓</p>
       ) : (
-        <p className="difficulty-medium m-0 font-semibold">
-          Correct, but not optimal yet
-        </p>
+        <p className="difficulty-medium m-0 font-semibold">Correct, but not optimal yet</p>
       )}
 
       <p className="mt-2 text-sm text-[#d4d4d4]">
@@ -46,10 +44,8 @@ const AiFeedbackPanel = ({ feedback, isLoading }) => {
 
       {!feedback.isOptimal && feedback.optimalCode && (
         <>
-          <button
-            onClick={() => setShowCode(!showCode)}
-            className="btnNormal btn-outline mt-3 !w-fit px-4 py-2 text-sm"
-          >
+          <button onClick={() => setShowCode(!showCode)}
+            className="btnNormal btn-outline mt-3 !w-fit px-4 py-2 text-sm">
             {showCode ? "Hide Optimal Solution" : "Show Optimal Solution"}
           </button>
           {showCode && <div className="dsa-block mt-3">{feedback.optimalCode}</div>}

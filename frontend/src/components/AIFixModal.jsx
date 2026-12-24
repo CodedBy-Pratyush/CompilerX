@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "../helper";
 import { toast } from "react-toastify";
 import { FiX, FiCopy } from "react-icons/fi";
-
-
 
 const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
   const [code, setCode] = useState(initialCode);
@@ -12,8 +10,7 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
   const [result, setResult] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen) setCode(initialCode);
   }, [isOpen, initialCode]);
 
@@ -30,12 +27,9 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
         body: JSON.stringify({ code, prompt, provider }),
       });
 
-      if (data.success) {
-        setResult(data.result);
-      } else {
-        toast.error(data.msg || "AI request failed.");
-      }
-    } catch (err) {
+      if (data.success) setResult(data.result);
+      else toast.error(data.msg || "AI request failed.");
+    } catch {
       toast.error("Could not reach the server. Please try again.");
     } finally {
       setIsLoading(false);
@@ -48,12 +42,8 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
   };
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target.classList.contains("aiModelCon")) onClose();
-      }}
-      className="aiModelCon flex items-center justify-center w-screen h-screen fixed top-0 left-0 bg-black/70 z-50 px-4"
-    >
+    <div onClick={(e) => { if (e.target.classList.contains("aiModelCon")) onClose(); }}
+      className="aiModelCon flex items-center justify-center w-screen h-screen fixed top-0 left-0 bg-black/70 z-50 px-4">
       <div className="card w-full max-w-[640px] max-h-[85vh] flex flex-col p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
@@ -66,11 +56,8 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
         <div className="overflow-y-auto pr-1">
           {/* Which AI to use */}
           <p className="text-[13px] text-muted mb-1">AI provider</p>
-          <select
-            value={provider}
-            onChange={(e) => setProvider(e.target.value)}
-            className="w-full bg-bg border border-border text-white p-[10px] rounded-md outline-none focus:border-[#555555] mb-3"
-          >
+          <select value={provider} onChange={(e) => setProvider(e.target.value)}
+            className="w-full bg-bg border border-border text-white p-[10px] rounded-md outline-none focus:border-[#555555] mb-3">
             <option value="groq">Groq (fast)</option>
             <option value="gemini">Gemini</option>
           </select>
@@ -93,11 +80,8 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
             onChange={(e) => setPrompt(e.target.value)}
           />
 
-          <button
-            onClick={handleFix}
-            disabled={isLoading || !code.trim() || !prompt.trim()}
-            className="btnNormal btn-primary disabled:opacity-50"
-          >
+          <button onClick={handleFix} disabled={isLoading || !code.trim() || !prompt.trim()}
+            className="btnNormal btn-primary disabled:opacity-50">
             {isLoading ? "Asking AI..." : "Fix with AI"}
           </button>
 
@@ -106,10 +90,7 @@ const AIFixModal = ({ isOpen, onClose, initialCode = "" }) => {
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1">
                 <p className="text-[13px] text-muted">Result</p>
-                <button
-                  onClick={copyResult}
-                  className="flex items-center gap-1 text-[12px] text-white hover:underline"
-                >
+                <button onClick={copyResult} className="flex items-center gap-1 text-[12px] text-white hover:underline">
                   <FiCopy /> Copy
                 </button>
               </div>

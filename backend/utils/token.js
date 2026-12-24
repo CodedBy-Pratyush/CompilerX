@@ -16,45 +16,27 @@ function verifyToken(token) {
   return jwt.verify(token, JWT_SECRET);
 }
 
-function setAuthCookie(res, token) {
+// Same cookie settings for login and logout, written once.
+// Production (Vercel + Render, different domains) needs
+// secure + sameSite "none"; local development uses "lax".
+function cookieOptions() {
   const isProduction = process.env.NODE_ENV === "production";
-
-  const cookieOptions = {
+  return {
     httpOnly: true,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   };
+}
 
-  if (isProduction) {
-    cookieOptions.secure = true;
-    cookieOptions.sameSite = "none";
-  } else {
-    cookieOptions.sameSite = "lax";
-  }
-
-  res.cookie(COOKIE_NAME, token, cookieOptions);
+function setAuthCookie(res, token) {
+  res.cookie(COOKIE_NAME, token, {
+    ...cookieOptions(),
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
 }
 
 function clearAuthCookie(res) {
-  const isProduction = process.env.NODE_ENV === "production";
-
-  const cookieOptions = {
-    httpOnly: true,
-  };
-
-  if (isProduction) {
-    cookieOptions.secure = true;
-    cookieOptions.sameSite = "none";
-  } else {
-    cookieOptions.sameSite = "lax";
-  }
-
-  res.clearCookie(COOKIE_NAME, cookieOptions);
+  res.clearCookie(COOKIE_NAME, cookieOptions());
 }
 
-module.exports = {
-  COOKIE_NAME,
-  signToken,
-  verifyToken,
-  setAuthCookie,
-  clearAuthCookie,
-};
+module.exports = { COOKIE_NAME, signToken, verifyToken, setAuthCookie, clearAuthCookie };

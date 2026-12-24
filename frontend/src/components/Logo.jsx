@@ -1,4 +1,3 @@
-import React from "react";
 import { FiCode } from "react-icons/fi";
 
 // `color` is text-white on black pages and text-black on the white auth panel.

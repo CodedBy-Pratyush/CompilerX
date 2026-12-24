@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { apiFetch } from "../helper";
 
 const AuthContext = createContext(null);
@@ -17,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const { data } = await apiFetch("/auth/me");
       setUser(data.success ? data.user : null);
-    } catch (err) {
+    } catch {
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -36,13 +30,7 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const value = {
-    user,
-    isLoggedIn: !!user,
-    isLoading,
-    refreshUser,
-    logout,
-  };
+  const value = { user, isLoggedIn: !!user, isLoading, refreshUser, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

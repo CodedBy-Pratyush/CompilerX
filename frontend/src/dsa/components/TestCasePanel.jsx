@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 // Shows example test cases as tabs, plus a Custom tab where the user
 // types their own input. Every parameter gets its own field, so the
@@ -52,20 +52,11 @@ const TestCasePanel = ({ problem, customValues, setCustomValues }) => {
 
       <div className="flex flex-wrap gap-2">
         {examples.map((example, index) => (
-          <button
-            key={index}
-            onClick={() => setSelected(index)}
-            className={`dsa-chip ${selected === index ? "dsa-chip-active" : ""}`}
-          >
-            Case {index + 1}
-          </button>
+          <button key={index} onClick={() => setSelected(index)}
+            className={`dsa-chip ${selected === index ? "dsa-chip-active" : ""}`}>Case {index + 1}</button>
         ))}
-        <button
-          onClick={() => setSelected("custom")}
-          className={`dsa-chip ${selected === "custom" ? "dsa-chip-active" : ""}`}
-        >
-          + Custom
-        </button>
+        <button onClick={() => setSelected("custom")}
+          className={`dsa-chip ${selected === "custom" ? "dsa-chip-active" : ""}`}>+ Custom</button>
       </div>
 
       <div className="mt-3 flex flex-col gap-2">
@@ -76,17 +67,13 @@ const TestCasePanel = ({ problem, customValues, setCustomValues }) => {
                 {param.name} = {formatValue(examples[selected].args[index])}
               </div>
             ))}
-            <div className="dsa-block">
-              Expected = {formatValue(examples[selected].expected)}
-            </div>
+            <div className="dsa-block">Expected = {formatValue(examples[selected].expected)}</div>
           </>
         ) : (
           <>
             {problem.spec.params.map((param) => (
               <label key={param.name} className="flex items-center gap-3 text-sm">
-                <span className="w-24 shrink-0 font-mono text-muted">
-                  {param.name} =
-                </span>
+                <span className="w-24 shrink-0 font-mono text-muted">{param.name} =</span>
                 {param.type === "bool" ? (
                   <select
                     value={customValues[param.name] ?? "true"}

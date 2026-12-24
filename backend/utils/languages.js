@@ -1,15 +1,6 @@
 const LANGUAGES = {
-  javascript: {
-    label: "JavaScript",
-    extension: ".js",
-    defaultCode: 'console.log("Hello World");',
-  },
-
-  python: {
-    label: "Python",
-    extension: ".py",
-    defaultCode: 'print("Hello World")',
-  },
+  javascript: { label: "JavaScript", extension: ".js", defaultCode: 'console.log("Hello World");' },
+  python: { label: "Python", extension: ".py", defaultCode: 'print("Hello World")' },
 
   java: {
     label: "Java",
@@ -58,10 +49,4 @@ function getLanguageConfig(language) {
   return LANGUAGES[language];
 }
 
-module.exports = {
-  LANGUAGES,
-  SUPPORTED_LANGUAGES,
-  isSupportedLanguage,
-  getDefaultCode,
-  getLanguageConfig,
-};
+module.exports = { LANGUAGES, SUPPORTED_LANGUAGES, isSupportedLanguage, getDefaultCode, getLanguageConfig };

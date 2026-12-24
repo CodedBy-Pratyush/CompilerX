@@ -4,7 +4,10 @@
 // How it works, in simple words:
 // - Input is sent as one JSON array of arguments, e.g. [[2,7,11,15], 9]
 // - The driver reads that input, calls the user's function with those
-//   arguments, and prints the answer as JSON, e.g. [0,1]
+//   arguments, and prints __ANSWER__ followed by the answer as JSON,
+//   e.g. __ANSWER__[0,1]. The marker matters: if the user's code has
+//   debug prints, the judge takes only the text after the LAST
+//   __ANSWER__, so debug prints can never break a correct answer.
 // - To build the driver we loop over spec.params. Every param type
 //   has one ready-made "reader" line per language (see READERS below).
 //   The return type has one ready-made "printer" line (PRINTERS).
@@ -113,6 +116,12 @@ function buildDriverBody(language, spec, callPrefix) {
   const args = spec.params.map((_, i) => `arg${i}`).join(", ");
   const returnType = TYPE_NAMES[language][spec.returnType];
   lines.push(`    ${returnType} answer = ${callPrefix}${spec.functionName}(${args});`);
+  // Marker line first, then the answer (see header comment).
+  lines.push(
+    language === "java"
+      ? '    System.out.print("__ANSWER__");'
+      : '    cout << "__ANSWER__";'
+  );
   lines.push("    " + PRINTERS[language][spec.returnType]);
   return lines.join("\n");
 }
@@ -317,7 +326,7 @@ function buildFullCode(language, spec, userCode) {
     return (
       userCode +
       `\nconst __args = JSON.parse(require("fs").readFileSync(0, "utf8"));\n` +
-      `console.log(JSON.stringify(${spec.functionName}(...__args)));\n`
+      `console.log("\\n__ANSWER__" + JSON.stringify(${spec.functionName}(...__args)));\n`
     );
   }
 
@@ -326,7 +335,7 @@ function buildFullCode(language, spec, userCode) {
       userCode +
       `\nimport sys, json\n` +
       `__args = json.loads(sys.stdin.read())\n` +
-      `print(json.dumps(${spec.functionName}(*__args)))\n`
+      `print("\\n__ANSWER__" + json.dumps(${spec.functionName}(*__args)))\n`
     );
   }
 

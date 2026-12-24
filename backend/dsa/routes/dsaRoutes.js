@@ -2,13 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../../middleware/authMiddleware");
-const {
-  getProblems,
-  getProblemDetail,
-  runProblem,
-  submitProblem,
-  getFeedback,
-} = require("../controllers/dsaController");
+const { getProblems, getProblemDetail, runProblem, submitProblem, getFeedback } = require("../controllers/dsaController");
 
 // DSA Practice is only for logged-in users, same as Projects.
 router.use(authMiddleware);

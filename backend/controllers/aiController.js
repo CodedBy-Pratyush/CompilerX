@@ -1,6 +1,5 @@
 const { fixCodeWithAI } = require("../services/aiService");
 
-
 exports.fixWithAI = async (req, res) => {
   try {
     const { code, prompt, provider } = req.body;
@@ -9,6 +8,7 @@ exports.fixWithAI = async (req, res) => {
 
     return res.status(200).json({ success: true, result });
   } catch (error) {
-    return res.status(500).json({ success: false, msg: error.message || "AI request failed." });
+    console.error("fixWithAI error:", error);
+    return res.status(500).json({ success: false, msg: "AI request failed. Please try again." });
   }
 };

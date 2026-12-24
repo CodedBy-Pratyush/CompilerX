@@ -1,7 +1,8 @@
 // One correct solution for every problem, written in JavaScript.
-// These are only used in our own tests to prove every test case in
-// problems.js has the right expected output. They are never sent
-// to the frontend.
+// These are only used by backend/tests/referenceSolutions.test.js
+// to prove every test case in problems.js has the right expected
+// output. Run them with: cd backend && npm test
+// They are never sent to the frontend.
 
 const REFERENCE_SOLUTIONS = {
   "two-sum": (nums, target) => {

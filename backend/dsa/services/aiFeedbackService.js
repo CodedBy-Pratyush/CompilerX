@@ -9,6 +9,8 @@
 // If no key is set, it returns available: false and the verdict
 // still works normally.
 
+const { generateAIResponse } = require("../../services/aiProviderService");
+
 const LANGUAGE_NAMES = {
   java: "Java",
   python: "Python",
@@ -44,46 +46,6 @@ Reply with ONLY a JSON object, no extra text, in exactly this shape:
 `;
 }
 
-async function callGemini(prompt) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is missing");
-  const model = process.env.GEMINI_MODEL || "gemini-3.6-flash";
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    }
-  );
-  const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message || "Gemini API error");
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-}
-
-async function callGroq(prompt) {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error("GROQ_API_KEY is missing");
-  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,
-    }),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message || "Groq API error");
-  return data?.choices?.[0]?.message?.content || "";
-}
-
 // AI sometimes wraps JSON in ```json fences. Take the {...} part only.
 function parseFeedback(text) {
   const start = text.indexOf("{");
@@ -103,11 +65,13 @@ function parseFeedback(text) {
 }
 
 async function getAiFeedback({ problem, language, code, verdict }) {
-  const provider = (process.env.AI_PROVIDER || "gemini").toLowerCase();
   const prompt = buildPrompt(problem, language, code, verdict);
 
   try {
-    const text = provider === "groq" ? await callGroq(prompt) : await callGemini(prompt);
+    // No provider passed: aiProviderService picks AI_PROVIDER
+    // from .env (or Gemini) and validates it, same as Fix with AI.
+    const ai = await generateAIResponse(undefined, prompt);
+    const text = ai.text;
     if (!text) throw new Error("AI returned no response");
     return parseFeedback(text);
   } catch (error) {

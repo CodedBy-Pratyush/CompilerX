@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiCheck, FiCircle, FiSearch } from "react-icons/fi";
 import Navbar from "../../components/Navbar";
@@ -47,52 +47,30 @@ const PracticeList = () => {
 
         {stats && (
           <div className="mt-6 flex flex-wrap gap-3">
-            <div className="card px-4 py-3">
-              <p className="text-lg font-semibold">
-                {stats.solved} / {stats.total}
-              </p>
-              <p className="text-xs text-muted">Solved</p>
-            </div>
-            <div className="card px-4 py-3">
-              <p className="difficulty-easy text-lg font-semibold">{stats.easySolved}</p>
-              <p className="text-xs text-muted">Easy</p>
-            </div>
-            <div className="card px-4 py-3">
-              <p className="difficulty-medium text-lg font-semibold">{stats.mediumSolved}</p>
-              <p className="text-xs text-muted">Medium</p>
-            </div>
-            <div className="card px-4 py-3">
-              <p className="difficulty-hard text-lg font-semibold">{stats.hardSolved}</p>
-              <p className="text-xs text-muted">Hard</p>
-            </div>
-            <div className="card px-4 py-3">
-              <p className="text-lg font-semibold">
-                {stats.streak} {stats.streak === 1 ? "day" : "days"}
-              </p>
-              <p className="text-xs text-muted">Streak</p>
-            </div>
+            {[
+              { value: `${stats.solved} / ${stats.total}`, label: "Solved", className: "" },
+              { value: stats.easySolved, label: "Easy", className: "difficulty-easy" },
+              { value: stats.mediumSolved, label: "Medium", className: "difficulty-medium" },
+              { value: stats.hardSolved, label: "Hard", className: "difficulty-hard" },
+              { value: `${stats.streak} ${stats.streak === 1 ? "day" : "days"}`, label: "Streak", className: "" },
+            ].map((card) => (
+              <div key={card.label} className="card px-4 py-3">
+                <p className={`${card.className} text-lg font-semibold`}>{card.value}</p>
+                <p className="text-xs text-muted">{card.label}</p>
+              </div>
+            ))}
           </div>
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {TOPICS.map((name) => (
-            <button
-              key={name}
-              onClick={() => setTopic(name)}
-              className={`dsa-chip ${topic === name ? "dsa-chip-active" : ""}`}
-            >
-              {name}
-            </button>
+            <button key={name} onClick={() => setTopic(name)}
+              className={`dsa-chip ${topic === name ? "dsa-chip-active" : ""}`}>{name}</button>
           ))}
           <span className="mx-1 hidden h-5 w-px bg-border sm:block" />
           {DIFFICULTIES.map((name) => (
-            <button
-              key={name}
-              onClick={() => setDifficulty(name)}
-              className={`dsa-chip ${difficulty === name ? "dsa-chip-active" : ""}`}
-            >
-              {name}
-            </button>
+            <button key={name} onClick={() => setDifficulty(name)}
+              className={`dsa-chip ${difficulty === name ? "dsa-chip-active" : ""}`}>{name}</button>
           ))}
           <div className="ml-auto flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-3 focus-within:border-[#555555]">
             <FiSearch className="text-muted" />

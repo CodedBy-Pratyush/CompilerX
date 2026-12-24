@@ -10,6 +10,11 @@
 //
 // t(args, expected) makes one test case. The first 2 tests of every
 // problem are visible examples, the rest are hidden (used in Submit).
+//
+// checker (optional): how the judge compares answers.
+// No checker line = "exact" (order matters). checker: "anyOrder"
+// means the same array values in any order are correct, like
+// Two Sum indices [1,0] and [0,1]. See judgeService.isCorrect.
 const t = (args, expected, hidden = true) => ({ args, expected, hidden });
 const ex = (args, expected) => t(args, expected, false);
 
@@ -17,11 +22,12 @@ const PROBLEMS = [
   // ---------------- Arrays ----------------
   {
     slug: "two-sum",
+    checker: "anyOrder", // [1,0] and [0,1] are both correct
     title: "Two Sum",
     topic: "Arrays",
     difficulty: "Easy",
     statement:
-      "Given an array nums and a number target, return the indices of the two numbers that add up to target. Exactly one answer exists, and the same element cannot be used twice.",
+      "Given an array nums and a number target, return the indices of the two numbers that add up to target, in any order. Exactly one answer exists, and the same element cannot be used twice.",
     constraints: ["2 <= nums.length <= 10000", "-1000000000 <= nums[i], target <= 1000000000"],
     hint: "Store numbers you have seen in a hash map. For each number, check if target - number was seen before.",
     link: "https://leetcode.com/problems/two-sum/",
@@ -763,11 +769,12 @@ const PROBLEMS = [
   },
   {
     slug: "two-sum-ii",
+    checker: "anyOrder", // [2,1] and [1,2] are both correct
     title: "Two Sum II",
     topic: "Sliding Window",
     difficulty: "Medium",
     statement:
-      "Given a sorted array numbers and a target, return the 1-based indices of the two numbers that add up to target. Exactly one answer exists.",
+      "Given a sorted array numbers and a target, return the 1-based indices of the two numbers that add up to target, in any order. Exactly one answer exists.",
     constraints: ["2 <= numbers.length <= 30000", "numbers is sorted in non-decreasing order"],
     hint: "Two pointers from both ends. Sum too small means move left forward, sum too big means move right backward.",
     link: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",

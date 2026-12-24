@@ -11,9 +11,7 @@ const { getAiFeedback } = require("../services/aiFeedbackService");
 // Simple streak: how many days in a row (ending today or yesterday)
 // the user got at least one Accepted submission.
 function calculateStreak(acceptedDates) {
-  const days = new Set(
-    acceptedDates.map((date) => new Date(date).toDateString())
-  );
+  const days = new Set(acceptedDates.map((date) => new Date(date).toDateString()));
   let streak = 0;
   const day = new Date();
   // If nothing solved today yet, streak can still count from yesterday.
@@ -52,9 +50,7 @@ async function getProblems(req, res) {
       easySolved: problems.filter((p) => p.solved && p.difficulty === "Easy").length,
       mediumSolved: problems.filter((p) => p.solved && p.difficulty === "Medium").length,
       hardSolved: problems.filter((p) => p.solved && p.difficulty === "Hard").length,
-      streak: calculateStreak(
-        submissions.filter((s) => s.verdict === "Accepted").map((s) => s.createdAt)
-      ),
+      streak: calculateStreak(submissions.filter((s) => s.verdict === "Accepted").map((s) => s.createdAt)),
     };
 
     return res.json({ success: true, problems, stats });
@@ -78,14 +74,9 @@ async function getProblemDetail(req, res) {
       starterCode[language] = getStarterCode(language, problem.spec);
     }
 
-    const submissions = await Submission.find({
-      user: req.user.id,
-      problemSlug: problem.slug,
-    })
-      .sort({ createdAt: -1 })
-      .limit(20)
-      .select("language verdict passed total createdAt")
-      .lean();
+    const submissions = await Submission.find({ user: req.user.id, problemSlug: problem.slug })
+      .sort({ createdAt: -1 }).limit(20)
+      .select("language verdict passed total createdAt").lean();
 
     return res.json({
       success: true,
@@ -140,12 +131,7 @@ async function runProblem(req, res) {
 
     let custom = null;
     if (Array.isArray(req.body.customArgs)) {
-      custom = await runCustomInput({
-        problem,
-        language,
-        code,
-        args: req.body.customArgs,
-      });
+      custom = await runCustomInput({ problem, language, code, args: req.body.customArgs });
     }
 
     return res.json({
@@ -175,12 +161,7 @@ async function submitProblem(req, res) {
     if (!request) return;
     const { problem, language, code } = request;
 
-    const result = await judgeTests({
-      problem,
-      language,
-      code,
-      tests: problem.tests,
-    });
+    const result = await judgeTests({ problem, language, code, tests: problem.tests });
 
     await Submission.create({
       user: req.user.id,
@@ -218,12 +199,7 @@ async function getFeedback(req, res) {
     if (!request) return;
     const { problem, language, code } = request;
 
-    const feedback = await getAiFeedback({
-      problem,
-      language,
-      code,
-      verdict: req.body.verdict || "",
-    });
+    const feedback = await getAiFeedback({ problem, language, code, verdict: req.body.verdict || "" });
 
     return res.json({ success: true, feedback });
   } catch (error) {

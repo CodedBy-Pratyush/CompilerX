@@ -1,22 +1,10 @@
 const express = require("express");
 const router = express.Router();
 
-const {
-  createProject,
-  saveProject,
-  getProjects,
-  getProject,
-  deleteProject,
-  editProject,
-} = require("../controllers/projectController");
+const { createProject, saveProject, getProjects, getProject, deleteProject, editProject } = require("../controllers/projectController");
 const validate = require("../middleware/validate");
 const authMiddleware = require("../middleware/authMiddleware");
-const {
-  createProjectSchema,
-  saveProjectSchema,
-  projectIdSchema,
-  editProjectSchema,
-} = require("../validators/projectValidators");
+const { createProjectSchema, saveProjectSchema, projectIdSchema, editProjectSchema } = require("../validators/projectValidators");
 
 // Every route here requires a logged-in user, and every controller re-checks
 // that the project actually belongs to req.user.id.

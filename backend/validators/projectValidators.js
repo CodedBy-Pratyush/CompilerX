@@ -22,9 +22,4 @@ const editProjectSchema = z.object({
   name: z.string().trim().min(1, "Project name is required"),
 });
 
-module.exports = {
-  createProjectSchema,
-  saveProjectSchema,
-  projectIdSchema,
-  editProjectSchema,
-};
+module.exports = { createProjectSchema, saveProjectSchema, projectIdSchema, editProjectSchema };

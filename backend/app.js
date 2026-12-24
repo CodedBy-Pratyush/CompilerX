@@ -28,16 +28,11 @@ app.use(cookieParser());
 app.set("trust proxy", 1);
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 
-
-
 app.use("/auth", authRoutes);
 app.use("/", projectRoutes);
 app.use("/", executionRoutes);
 app.use("/", aiRoutes);
 app.use("/dsa", dsaRoutes);
-
-
-
 
 // 404
 app.use((req, res) => {
@@ -46,9 +41,10 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 500).json({ success: false, msg: err.message || "Server error" });
+  // Log the real error above, send only a safe fixed message.
+  const status = err.status || 500;
+  const msg = status < 500 ? "Invalid request" : "Server error";
+  res.status(status).json({ success: false, msg });
 });
-
-
 
 module.exports = app;
